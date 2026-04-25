@@ -1,0 +1,29 @@
+services:
+  aggregator:
+    build: .
+    container_name: uts-aggregator
+    environment:
+      - PORT=8080
+      - DEDUP_DB_PATH=/app/data/dedup.db
+    ports:
+      - "8080:8080"
+    volumes:
+      - aggregator-data:/app/data
+
+  publisher:
+    build: .
+    container_name: uts-publisher
+    depends_on:
+      - aggregator
+    environment:
+      - AGG_URL=http://aggregator:8080
+      - TOTAL_EVENTS=5000
+      - DUP_RATE=0.2
+      - BATCH_SIZE=100
+      - TOPIC=loadtest
+      - SOURCE=publisher
+      - SEED=123
+    command: ["python", "-m", "src.publisher"]
+
+volumes:
+  aggregator-data:
